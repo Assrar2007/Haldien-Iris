@@ -1,0 +1,15 @@
+export const RESERVE_CONTENT = {
+  title: 'Reserve your Halden Iris build',
+  subtitle: 'Express purchase interest for your configured camera system. No payment is collected.',
+  conceptDisclaimer: 'This reservation is a non-binding concept demonstration. No payment, commercial contract, or inventory allocation is created.',
+  nameLabel: 'Full Name',
+  namePlaceholder: 'e.g. Aarav Menon',
+  emailLabel: 'Email Address',
+  emailPlaceholder: 'e.g. aarav@example.com',
+  submitButtonText: 'Submit Reservation',
+  submittingText: 'Submitting...',
+  successTitle: 'Reservation intent recorded',
+  successMessage: 'Thank you for exploring Halden Iris. Your illustrative configuration has been captured for this concept demonstration.',
+  errorEndpointText: 'Unable to reach the reservation server. You may dispatch your build summary by e-mail instead.',
+  fallbackEmailButtonText: 'Send by e-mail instead',
+};

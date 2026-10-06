@@ -1,0 +1,89 @@
+/* CSS Reset & Baseline */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-family: var(--font-text);
+  background-color: var(--c-void);
+  color: var(--c-ivory);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* D-11 Authoritative rule: NATIVE SCROLLING. Never set smooth scroll globally */
+  scroll-padding-top: var(--scroll-offset);
+}
+
+body {
+  min-height: 100vh;
+  overflow-x: hidden;
+  line-height: var(--lh-body);
+  background-color: var(--c-void);
+  color: var(--c-ivory);
+}
+
+/* Typography elements */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-headline);
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+  max-width: var(--measure-body);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+img, svg {
+  display: block;
+  max-width: 100%;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+/* Accessible focus outline (M-17: 2px ivory ring + 3px offset + 2px ember outer ring) */
+:focus-visible {
+  outline: 2px solid var(--c-ember);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px rgba(244, 241, 236, 0.4);
+}
+
+/* Sections thematic baseline */
+section {
+  position: relative;
+  background-color: var(--bg);
+  color: var(--text);
+  padding: var(--section-pad) 0;
+  transition: background-color var(--dur-base) var(--ease-standard),
+              color var(--dur-base) var(--ease-standard);
+}
+
+/* Data attributes propagation hooks */
+html[data-finish="graphite"] {
+  --c-active-finish: var(--c-finish-graphite);
+}
+html[data-finish="bone"] {
+  --c-active-finish: var(--c-finish-bone);
+}
+html[data-finish="forge"] {
+  --c-active-finish: var(--c-finish-forge);
+}

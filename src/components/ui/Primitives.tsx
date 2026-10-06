@@ -1,0 +1,117 @@
+import React from 'react';
+
+export function Eyebrow({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+  return (
+    <div
+      className={className}
+      style={{
+        fontFamily: 'var(--font-mono)',
+        fontSize: 'var(--fs-eyebrow)',
+        letterSpacing: 'var(--ls-eyebrow)',
+        fontWeight: 600,
+        textTransform: 'uppercase',
+        color: 'var(--c-ember)',
+        marginBottom: 'var(--sp-2)',
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: '6px',
+      }}
+    >
+      <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: 'currentColor' }} />
+      {children}
+    </div>
+  );
+}
+
+export function FootnoteRef({ id }: { id: number }) {
+  return (
+    <sup style={{ fontSize: '0.6875em', lineHeight: 0, paddingLeft: '2px' }}>
+      <a
+        href={`#fn-${id}`}
+        aria-label={`Footnote ${id}`}
+        style={{
+          color: 'var(--c-ember)',
+          fontFamily: 'var(--font-mono)',
+          fontWeight: 600,
+          textDecoration: 'none',
+        }}
+      >
+        [{id}]
+      </a>
+    </sup>
+  );
+}
+
+export function BenchBar({
+  value,
+  max = 5.0,
+  label,
+  sublabel,
+}: {
+  value: number;
+  max?: number;
+  label: string;
+  sublabel?: string;
+}) {
+  const percentage = Math.min((value / max) * 100, 100);
+
+  return (
+    <div style={{ marginBottom: '16px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
+        <span style={{ fontFamily: 'var(--font-text)', fontSize: '0.875rem', fontWeight: 500 }}>
+          {label}
+        </span>
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.875rem', color: 'var(--c-ember-hi)', fontWeight: 600 }}>
+          {value.toFixed(1)}×
+        </span>
+      </div>
+      <div
+        style={{
+          width: '100%',
+          height: '8px',
+          backgroundColor: 'rgba(255,255,255,0.08)',
+          borderRadius: 'var(--r-pill)',
+          overflow: 'hidden',
+        }}
+      >
+        <div
+          style={{
+            width: `${percentage}%`,
+            height: '100%',
+            backgroundColor: 'var(--c-ember)',
+            borderRadius: 'var(--r-pill)',
+            transition: 'width var(--dur-slow) var(--ease-out-expo)',
+          }}
+        />
+      </div>
+      {sublabel && (
+        <span style={{ display: 'block', marginTop: '4px', fontSize: '0.75rem', color: 'var(--text-3)' }}>
+          {sublabel}
+        </span>
+      )}
+    </div>
+  );
+}
+
+export function ConflictNotice({ message }: { message: string }) {
+  return (
+    <div
+      role="status"
+      style={{
+        padding: '10px 16px',
+        backgroundColor: 'rgba(255, 90, 44, 0.12)',
+        border: '1px solid var(--c-ember)',
+        borderRadius: 'var(--r-sm)',
+        color: 'var(--c-ember-hi)',
+        fontSize: '0.8125rem',
+        marginTop: '12px',
+        display: 'flex',
+        alignItems: 'center',
+        gap: '8px',
+      }}
+    >
+      <span style={{ fontWeight: 600 }}>Notice:</span>
+      <span>{message}</span>
+    </div>
+  );
+}

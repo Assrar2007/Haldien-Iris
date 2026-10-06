@@ -1,0 +1,55 @@
+[data-theme="dark"] {
+  --bg: var(--c-void);
+  --surface: var(--c-carbon);
+  --surface-2: var(--c-carbon-2);
+  --text: var(--c-ivory);
+  --text-2: var(--c-ivory-2);
+  --text-3: var(--c-ivory-3);
+  --line: rgba(255, 255, 255, 0.10);
+  --accent: var(--c-ember);
+  --accent-text: var(--c-ember-hi);
+  --on-accent: var(--c-void);
+  --shadow: var(--shadow-2);
+}
+
+[data-theme="dark-2"] {
+  --bg: var(--c-graphite);
+  --surface: var(--c-carbon);
+  --surface-2: var(--c-carbon-2);
+  --text: var(--c-ivory);
+  --text-2: var(--c-ivory-2);
+  --text-3: var(--c-ivory-3);
+  --line: rgba(255, 255, 255, 0.10);
+  --accent: var(--c-ember);
+  --accent-text: var(--c-ember-hi);
+  --on-accent: var(--c-void);
+  --shadow: var(--shadow-2);
+}
+
+[data-theme="light"] {
+  --bg: var(--c-paper);
+  --surface: var(--c-paper-card);
+  --surface-2: #FFFFFF;
+  --text: var(--c-ink);
+  --text-2: var(--c-ink-2);
+  --text-3: var(--c-ink-3);
+  --line: rgba(18, 18, 20, 0.12);
+  --accent: var(--c-ember);
+  --accent-text: var(--c-ember-lo);
+  --on-accent: var(--c-void);
+  --shadow: var(--shadow-2l);
+}
+
+[data-theme="light-2"] {
+  --bg: var(--c-paper-2);
+  --surface: var(--c-paper-card);
+  --surface-2: #FFFFFF;
+  --text: var(--c-ink);
+  --text-2: var(--c-ink-2);
+  --text-3: var(--c-ink-3);
+  --line: rgba(18, 18, 20, 0.12);
+  --accent: var(--c-ember);
+  --accent-text: var(--c-ember-lo);
+  --on-accent: var(--c-void);
+  --shadow: var(--shadow-2l);
+}
