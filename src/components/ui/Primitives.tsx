@@ -10,7 +10,7 @@ export function Eyebrow({ children, className = '' }: { children: React.ReactNod
         letterSpacing: 'var(--ls-eyebrow)',
         fontWeight: 600,
         textTransform: 'uppercase',
-        color: 'var(--c-ember)',
+        color: 'var(--accent-text)',
         marginBottom: 'var(--sp-2)',
         display: 'inline-flex',
         alignItems: 'center',
@@ -30,7 +30,7 @@ export function FootnoteRef({ id }: { id: number }) {
         href={`#fn-${id}`}
         aria-label={`Footnote ${id}`}
         style={{
-          color: 'var(--c-ember)',
+          color: 'var(--accent-text)',
           fontFamily: 'var(--font-mono)',
           fontWeight: 600,
           textDecoration: 'none',
@@ -61,7 +61,7 @@ export function BenchBar({
         <span style={{ fontFamily: 'var(--font-text)', fontSize: '0.875rem', fontWeight: 500 }}>
           {label}
         </span>
-        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.875rem', color: 'var(--c-ember-hi)', fontWeight: 600 }}>
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.875rem', color: 'var(--accent-text)', fontWeight: 600 }}>
           {value.toFixed(1)}×
         </span>
       </div>
@@ -93,25 +93,56 @@ export function BenchBar({
   );
 }
 
-export function ConflictNotice({ message }: { message: string }) {
+export function ConflictNotice({
+  messages,
+  onDismiss,
+}: {
+  messages: string[];
+  onDismiss?: () => void;
+}) {
   return (
-    <div
-      role="status"
-      style={{
-        padding: '10px 16px',
-        backgroundColor: 'rgba(255, 90, 44, 0.12)',
-        border: '1px solid var(--c-ember)',
-        borderRadius: 'var(--r-sm)',
-        color: 'var(--c-ember-hi)',
-        fontSize: '0.8125rem',
-        marginTop: '12px',
-        display: 'flex',
-        alignItems: 'center',
-        gap: '8px',
-      }}
-    >
-      <span style={{ fontWeight: 600 }}>Notice:</span>
-      <span>{message}</span>
+    /* Always rendered so the live region exists before the text arrives —
+       a region inserted at the same moment as its text is often not read. */
+    <div role="status" aria-live="polite" style={{ marginTop: '12px' }}>
+      {messages.length > 0 && (
+        <div
+          style={{
+            padding: '12px 16px',
+            backgroundColor: 'rgba(255, 90, 44, 0.12)',
+            border: '1px solid var(--c-ember)',
+            borderRadius: 'var(--r-sm)',
+            color: 'var(--accent-text)',
+            fontSize: '0.8125rem',
+            display: 'flex',
+            alignItems: 'flex-start',
+            gap: '10px',
+          }}
+        >
+          <span style={{ fontWeight: 700, flex: '0 0 auto' }} aria-hidden="true">
+            !
+          </span>
+          <div style={{ flex: 1 }}>
+            <strong style={{ display: 'block', marginBottom: messages.length > 1 ? '4px' : 0 }}>
+              Configuration adjusted
+            </strong>
+            {messages.map((m) => (
+              <p key={m} style={{ margin: 0, color: 'inherit', maxWidth: 'none' }}>
+                {m}
+              </p>
+            ))}
+          </div>
+          {onDismiss && (
+            <button
+              type="button"
+              onClick={onDismiss}
+              aria-label="Dismiss configuration notice"
+              style={{ color: 'inherit', flex: '0 0 auto', padding: '0 4px', fontWeight: 700 }}
+            >
+              <span aria-hidden="true">×</span>
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

@@ -2,258 +2,232 @@
 
 import React from 'react';
 import { Eyebrow, ConflictNotice } from '@/components/ui/Primitives';
+import { OptionGroup } from '@/components/sections/OptionGroup';
 import { SECTION_COPY } from '@/content/copy';
-import { CANONICAL_MODELS, MODEL_ORDER, ModelId } from '@/content/models';
-import { FINISH_OPTIONS, KIT_OPTIONS, CARD_OPTIONS, FinishId, KitId, CardId } from '@/content/options';
+import { CANONICAL_MODELS, MODEL_ORDER } from '@/content/models';
+import {
+  FINISH_OPTIONS,
+  KIT_OPTIONS,
+  CARD_OPTIONS,
+  OptionItem,
+  FinishId,
+  KitId,
+  CardId,
+} from '@/content/options';
 import { useProductState } from '@/providers/ProductStateProvider';
 import { useReserve } from '@/providers/ReserveProvider';
 import { calculateBuildPrice, formatCurrencyINR } from '@/lib/product/pricing';
 import { ProductArt } from '@/components/art/ProductArt';
 import { Button } from '@/components/ui/Button';
 
+/** Model choice is a price anchor, not a priced add-on, so it has its own list. */
+function ModelStep() {
+  const { state, setModel } = useProductState();
+
+  return (
+    <fieldset style={{ border: 0, padding: 0, margin: '0 0 var(--sp-7)' }}>
+      <legend
+        style={{
+          fontFamily: 'var(--font-display)',
+          fontSize: '1.125rem',
+          fontWeight: 'var(--fw-semibold)',
+          marginBottom: 'var(--sp-4)',
+          color: 'var(--text)',
+          padding: 0,
+        }}
+      >
+        <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--accent-text)', marginRight: '8px' }}>
+          1.
+        </span>
+        Select camera platform
+      </legend>
+
+      <div role="radiogroup" aria-label="Camera platform" style={{ display: 'grid', gap: '12px' }}>
+        {MODEL_ORDER.map((id) => {
+          const m = CANONICAL_MODELS[id];
+          const isSelected = state.model === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              className="option"
+              role="radio"
+              aria-checked={isSelected}
+              onClick={() => setModel(id)}
+              style={{
+                padding: '16px 20px',
+                minHeight: '64px',
+                borderRadius: 'var(--r-md)',
+                border: `2px solid ${isSelected ? 'var(--c-ember)' : 'var(--line)'}`,
+                backgroundColor: isSelected ? 'var(--surface-2)' : 'var(--surface)',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: 'var(--sp-4)',
+                textAlign: 'left',
+                cursor: 'pointer',
+              }}
+            >
+              <span>
+                <strong style={{ display: 'block', fontSize: '1rem', color: 'var(--text)' }}>
+                  {m.name}
+                </strong>
+                <span style={{ fontSize: '0.8125rem', color: 'var(--text-2)' }}>{m.sensor}</span>
+              </span>
+              <span
+                className="tabular-nums"
+                style={{
+                  fontFamily: 'var(--font-mono)',
+                  fontWeight: 600,
+                  color: 'var(--text)',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {formatCurrencyINR(m.price)}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
+
 export function Configurator() {
-  const { state, setModel, setFinish, setKit, setCard } = useProductState();
+  const { state, setFinish, setKit, setCard, conflicts, dismissConflicts } =
+    useProductState();
   const { openReserve } = useReserve();
 
   const totalPrice = calculateBuildPrice(state);
   const currentModel = CANONICAL_MODELS[state.model];
+  const finishName = FINISH_OPTIONS.find((f) => f.id === state.finish)?.name ?? state.finish;
+  const kitName = KIT_OPTIONS.find((k) => k.id === state.kit)?.name ?? state.kit;
+  const cardName = CARD_OPTIONS.find((c) => c.id === state.card)?.name ?? state.card;
+
+  const summaryRows: Array<[string, string]> = [
+    ['Model', currentModel.name],
+    ['Finish', finishName],
+    ['Optics', kitName],
+    ['Storage', cardName],
+  ];
 
   return (
     <section id="build" data-theme="light">
       <div className="container">
-        <div style={{ textAlign: 'center', marginBottom: '40px' }}>
+        <div data-reveal style={{ textAlign: 'center', marginBottom: 'var(--sp-7)' }}>
           <Eyebrow>{SECTION_COPY.build.eyebrow}</Eyebrow>
           <h2 style={{ fontSize: 'var(--fs-headline)', color: 'var(--text)' }}>
             {SECTION_COPY.build.title}
           </h2>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '48px', alignItems: 'start' }}>
-          {/* Left Column: Live Visual & Sticky Summary */}
-          <div
+        <div className="config-grid">
+          {/* Live summary — sticky on desktop, inline above the steps on mobile */}
+          <aside
+            className="config-summary"
+            aria-label="Build summary"
             style={{
-              position: 'sticky',
-              top: '120px',
               backgroundColor: 'var(--surface)',
               borderRadius: 'var(--r-lg)',
               border: '1px solid var(--line)',
-              padding: '36px',
+              padding: 'clamp(20px, 3vw, 36px)',
               boxShadow: 'var(--shadow)',
             }}
           >
-            <div style={{ width: '100%', height: '260px', marginBottom: '24px' }}>
+            <div style={{ width: '100%', height: '240px', marginBottom: 'var(--sp-5)' }}>
               <ProductArt model={state.model} finish={state.finish} view="front" />
             </div>
 
-            <div style={{ borderTop: '1px solid var(--line)', paddingTop: '20px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                <span style={{ fontSize: '0.875rem', color: 'var(--text-2)' }}>Model:</span>
-                <span style={{ fontWeight: 600, color: 'var(--text)' }}>{currentModel.name}</span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                <span style={{ fontSize: '0.875rem', color: 'var(--text-2)' }}>Finish:</span>
-                <span style={{ fontWeight: 600, color: 'var(--text)', textTransform: 'capitalize' }}>{state.finish}</span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                <span style={{ fontSize: '0.875rem', color: 'var(--text-2)' }}>Optics:</span>
-                <span style={{ fontWeight: 600, color: 'var(--text)' }}>
-                  {KIT_OPTIONS.find((k) => k.id === state.kit)?.name}
-                </span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '16px' }}>
-                <span style={{ fontSize: '0.875rem', color: 'var(--text-2)' }}>Storage:</span>
-                <span style={{ fontWeight: 600, color: 'var(--text)' }}>
-                  {CARD_OPTIONS.find((c) => c.id === state.card)?.name}
-                </span>
-              </div>
+            <dl style={{ borderTop: '1px solid var(--line)', paddingTop: 'var(--sp-5)', margin: 0 }}>
+              {summaryRows.map(([label, value]) => (
+                <div
+                  key={label}
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    gap: 'var(--sp-4)',
+                    marginBottom: '8px',
+                  }}
+                >
+                  <dt style={{ fontSize: '0.875rem', color: 'var(--text-2)' }}>{label}</dt>
+                  <dd
+                    style={{
+                      margin: 0,
+                      fontWeight: 600,
+                      color: 'var(--text)',
+                      textAlign: 'right',
+                    }}
+                  >
+                    {value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
 
-              <div
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'baseline',
+                gap: 'var(--sp-4)',
+                paddingTop: 'var(--sp-4)',
+                marginTop: 'var(--sp-4)',
+                borderTop: '1px solid var(--line)',
+                marginBottom: 'var(--sp-5)',
+              }}
+            >
+              <span style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--text)' }}>Total</span>
+              {/* Announced so a price change after an option change is heard */}
+              <span
+                aria-live="polite"
+                className="tabular-nums"
                 style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'baseline',
-                  paddingTop: '16px',
-                  borderTop: '1px solid var(--line)',
-                  marginBottom: '24px',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '1.5rem',
+                  fontWeight: 700,
+                  color: 'var(--accent-text)',
                 }}
               >
-                <span style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--text)' }}>Total:</span>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '1.5rem', fontWeight: 700, color: 'var(--c-ember)' }}>
-                  {formatCurrencyINR(totalPrice)}
-                </span>
-              </div>
-
-              <Button size="lg" variant="primary" onClick={openReserve} style={{ width: '100%' }}>
-                Reserve this build
-              </Button>
+                {formatCurrencyINR(totalPrice)}
+              </span>
             </div>
-          </div>
 
-          {/* Right Column: Customization Controls */}
+            <Button size="lg" variant="primary" onClick={openReserve} style={{ width: '100%' }}>
+              Reserve this build
+            </Button>
+
+            <ConflictNotice messages={conflicts} onDismiss={dismissConflicts} />
+          </aside>
+
           <div>
-            {/* 1. Model Selection */}
-            <div style={{ marginBottom: '36px' }}>
-              <h3 style={{ fontSize: '1.125rem', marginBottom: '16px', color: 'var(--text)' }}>
-                1. Select Camera Platform
-              </h3>
-              <div style={{ display: 'grid', gap: '12px' }}>
-                {MODEL_ORDER.map((id) => {
-                  const m = CANONICAL_MODELS[id];
-                  const isSelected = state.model === id;
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      onClick={() => setModel(id)}
-                      style={{
-                        padding: '16px 20px',
-                        borderRadius: 'var(--r-md)',
-                        border: `2px solid ${isSelected ? 'var(--c-ember)' : 'var(--line)'}`,
-                        backgroundColor: isSelected ? 'var(--surface-2)' : 'var(--surface)',
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        textAlign: 'left',
-                        cursor: 'pointer',
-                        transition: 'all var(--dur-fast)',
-                      }}
-                    >
-                      <div>
-                        <strong style={{ display: 'block', fontSize: '1rem', color: 'var(--text)' }}>{m.name}</strong>
-                        <span style={{ fontSize: '0.8125rem', color: 'var(--text-2)' }}>{m.sensor}</span>
-                      </div>
-                      <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 600, color: 'var(--text)' }}>
-                        {formatCurrencyINR(m.price)}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            <ModelStep />
 
-            {/* 2. Finish Selection */}
-            <div style={{ marginBottom: '36px' }}>
-              <h3 style={{ fontSize: '1.125rem', marginBottom: '16px', color: 'var(--text)' }}>
-                2. Select Exterior Finish
-              </h3>
-              <div style={{ display: 'grid', gap: '12px' }}>
-                {FINISH_OPTIONS.map((opt) => {
-                  const isSelected = state.finish === opt.id;
-                  const isAvailable = opt.availableModels.includes(state.model);
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      disabled={!isAvailable}
-                      onClick={() => setFinish(opt.id as FinishId)}
-                      style={{
-                        padding: '14px 20px',
-                        borderRadius: 'var(--r-md)',
-                        border: `2px solid ${isSelected ? 'var(--c-ember)' : 'var(--line)'}`,
-                        backgroundColor: isSelected ? 'var(--surface-2)' : 'var(--surface)',
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        textAlign: 'left',
-                        cursor: isAvailable ? 'pointer' : 'not-allowed',
-                        opacity: isAvailable ? 1 : 0.45,
-                        transition: 'all var(--dur-fast)',
-                      }}
-                    >
-                      <div>
-                        <strong style={{ display: 'block', fontSize: '0.9375rem', color: 'var(--text)' }}>{opt.name}</strong>
-                        {!isAvailable && (
-                          <span style={{ fontSize: '0.75rem', color: 'var(--c-ember-hi)' }}>{opt.disabledReason}</span>
-                        )}
-                      </div>
-                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.875rem', color: 'var(--text-2)' }}>
-                        {opt.priceDelta === 0 ? 'Included' : `+${formatCurrencyINR(opt.priceDelta)}`}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            <OptionGroup<FinishId>
+              step={2}
+              legend="Select exterior finish"
+              options={FINISH_OPTIONS as OptionItem<FinishId>[]}
+              selected={state.finish}
+              model={state.model}
+              onSelect={setFinish}
+            />
 
-            {/* 3. Kit Selection */}
-            <div style={{ marginBottom: '36px' }}>
-              <h3 style={{ fontSize: '1.125rem', marginBottom: '16px', color: 'var(--text)' }}>
-                3. Select Optical Kit
-              </h3>
-              <div style={{ display: 'grid', gap: '12px' }}>
-                {KIT_OPTIONS.map((opt) => {
-                  const isSelected = state.kit === opt.id;
-                  const isAvailable = opt.availableModels.includes(state.model);
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      disabled={!isAvailable}
-                      onClick={() => setKit(opt.id as KitId)}
-                      style={{
-                        padding: '14px 20px',
-                        borderRadius: 'var(--r-md)',
-                        border: `2px solid ${isSelected ? 'var(--c-ember)' : 'var(--line)'}`,
-                        backgroundColor: isSelected ? 'var(--surface-2)' : 'var(--surface)',
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        textAlign: 'left',
-                        cursor: isAvailable ? 'pointer' : 'not-allowed',
-                        opacity: isAvailable ? 1 : 0.45,
-                        transition: 'all var(--dur-fast)',
-                      }}
-                    >
-                      <div>
-                        <strong style={{ display: 'block', fontSize: '0.9375rem', color: 'var(--text)' }}>{opt.name}</strong>
-                        {!isAvailable && (
-                          <span style={{ fontSize: '0.75rem', color: 'var(--c-ember-hi)' }}>{opt.disabledReason}</span>
-                        )}
-                      </div>
-                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.875rem', color: 'var(--text-2)' }}>
-                        {opt.priceDelta === 0 ? 'Included' : `+${formatCurrencyINR(opt.priceDelta)}`}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            <OptionGroup<KitId>
+              step={3}
+              legend="Select optical kit"
+              options={KIT_OPTIONS as OptionItem<KitId>[]}
+              selected={state.kit}
+              model={state.model}
+              onSelect={setKit}
+            />
 
-            {/* 4. Card Storage Selection */}
-            <div style={{ marginBottom: '36px' }}>
-              <h3 style={{ fontSize: '1.125rem', marginBottom: '16px', color: 'var(--text)' }}>
-                4. Select High-Speed Storage
-              </h3>
-              <div style={{ display: 'grid', gap: '12px' }}>
-                {CARD_OPTIONS.map((opt) => {
-                  const isSelected = state.card === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => setCard(opt.id as CardId)}
-                      style={{
-                        padding: '14px 20px',
-                        borderRadius: 'var(--r-md)',
-                        border: `2px solid ${isSelected ? 'var(--c-ember)' : 'var(--line)'}`,
-                        backgroundColor: isSelected ? 'var(--surface-2)' : 'var(--surface)',
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        textAlign: 'left',
-                        cursor: 'pointer',
-                        transition: 'all var(--dur-fast)',
-                      }}
-                    >
-                      <strong style={{ fontSize: '0.9375rem', color: 'var(--text)' }}>{opt.name}</strong>
-                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.875rem', color: 'var(--text-2)' }}>
-                        {opt.priceDelta === 0 ? 'Included' : `+${formatCurrencyINR(opt.priceDelta)}`}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            <OptionGroup<CardId>
+              step={4}
+              legend="Select high-speed storage"
+              options={CARD_OPTIONS as OptionItem<CardId>[]}
+              selected={state.card}
+              model={state.model}
+              onSelect={setCard}
+            />
           </div>
         </div>
       </div>

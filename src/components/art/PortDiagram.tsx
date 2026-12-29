@@ -32,6 +32,7 @@ export function PortDiagram({
       }}
     >
       <svg
+        aria-hidden="true"
         viewBox="0 0 500 340"
         style={{ width: '100%', height: '100%' }}
         fill="none"
@@ -64,8 +65,10 @@ export function PortDiagram({
             key={spot.id}
             type="button"
             onClick={() => onSelectHotspot && onSelectHotspot(spot.id)}
+            className="hotspot"
             aria-label={`${spot.label}: ${spot.getDescription(model)}`}
-            aria-expanded={isActive}
+            /* A selection among peers, not a disclosure */
+            aria-pressed={isActive}
             style={{
               position: 'absolute',
               top: `${spot.yPercent}%`,

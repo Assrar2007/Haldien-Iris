@@ -26,17 +26,8 @@ export function SensorStory() {
               : SENSOR_CAPTIONS[2];
 
           return (
-            <div
-              style={{
-                minHeight: '100vh',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'center',
-                alignItems: 'center',
-                padding: 'var(--nav-h) var(--gutter) 48px',
-              }}
-            >
-              <div className="container" style={{ textAlign: 'center', marginBottom: '32px' }}>
+            <div className="scene-stage">
+              <div className="container" style={{ textAlign: 'center' }}>
                 <Eyebrow>{SECTION_COPY.sensor.eyebrow}</Eyebrow>
                 <h2 style={{ fontSize: 'var(--fs-headline)', color: 'var(--text)' }}>
                   {SECTION_COPY.sensor.title}
@@ -50,9 +41,9 @@ export function SensorStory() {
               <div
                 style={{
                   textAlign: 'center',
-                  marginTop: '40px',
                   maxWidth: '540px',
                 }}
+                aria-live="polite"
               >
                 <p
                   style={{
@@ -60,6 +51,7 @@ export function SensorStory() {
                     color: 'var(--text)',
                     fontWeight: 500,
                     marginBottom: '16px',
+                    marginInline: 'auto',
                   }}
                 >
                   {caption}
@@ -84,7 +76,7 @@ export function SensorStory() {
                       fontFamily: 'var(--font-mono)',
                       fontSize: '1.25rem',
                       fontWeight: 700,
-                      color: 'var(--c-ember-hi)',
+                      color: 'var(--accent-text)',
                     }}
                   >
                     <Counter value={currentModel.readoutMs} format={(v) => `${v.toFixed(1)} ms`} />

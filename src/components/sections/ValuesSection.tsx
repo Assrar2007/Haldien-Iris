@@ -7,7 +7,7 @@ export function ValuesSection() {
   return (
     <section id="values" data-theme="dark">
       <div className="container">
-        <div style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 48px' }}>
+        <div data-reveal style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 48px' }}>
           <Eyebrow>{SECTION_COPY.values.eyebrow}</Eyebrow>
           <h2 style={{ fontSize: 'var(--fs-headline)', marginBottom: '16px', color: 'var(--text)' }}>
             {VALUES_CONTENT.heading}
@@ -37,7 +37,7 @@ export function ValuesSection() {
               <h3 style={{ fontSize: '1.25rem', marginBottom: '8px', color: 'var(--text)' }}>
                 {pillar.title}
               </h3>
-              <strong style={{ display: 'block', fontSize: '0.875rem', color: 'var(--c-ember)', marginBottom: '12px' }}>
+              <strong style={{ display: 'block', fontSize: '0.875rem', color: 'var(--accent-text)', marginBottom: '12px' }}>
                 {pillar.lead}
               </strong>
               <p style={{ fontSize: '0.875rem', color: 'var(--text-2)', lineHeight: 1.5 }}>

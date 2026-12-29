@@ -1,16 +1,76 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useReserve } from '@/providers/ReserveProvider';
+import { useSectionSpy } from '@/hooks/useSectionSpy';
+import { NAV_ITEMS, NAV_SECTION_IDS } from '@/content/nav';
 import { Button } from '@/components/ui/Button';
 
 export function GlobalNav() {
   const { openReserve } = useReserve();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const pathname = usePathname();
+  const isHome = pathname === '/';
+  const [menuOpen, setMenuOpen] = useState(false);
+  const drawerId = useId();
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
+
+  // Only spy on sections that exist on this route.
+  const activeSection = useSectionSpy(isHome ? NAV_SECTION_IDS : []);
+
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+
+  // Escape closes the drawer and returns focus to the control that opened it.
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setMenuOpen(false);
+        toggleRef.current?.focus();
+      }
+    };
+
+    const onPointerDown = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (
+        !drawerRef.current?.contains(target) &&
+        !toggleRef.current?.contains(target)
+      ) {
+        setMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('mousedown', onPointerDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('mousedown', onPointerDown);
+    };
+  }, [menuOpen]);
+
+  // A resize past the desktop breakpoint leaves no way to close the drawer.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mql = window.matchMedia('(min-width: 1024px)');
+    const handler = (e: MediaQueryListEvent) => {
+      if (e.matches) setMenuOpen(false);
+    };
+    mql.addEventListener('change', handler);
+    return () => mql.removeEventListener('change', handler);
+  }, []);
+
+  const isCurrent = (sectionId: string | null, href: string) => {
+    if (sectionId === null) return pathname === href;
+    return isHome && activeSection === sectionId;
+  };
 
   return (
     <header
+      className="nav-root"
       style={{
         position: 'fixed',
         top: 0,
@@ -20,6 +80,7 @@ export function GlobalNav() {
         zIndex: 'var(--z-nav)',
         backgroundColor: 'rgba(11, 11, 13, 0.82)',
         backdropFilter: 'blur(16px)',
+        WebkitBackdropFilter: 'blur(16px)',
         borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
         display: 'flex',
         alignItems: 'center',
@@ -31,111 +92,111 @@ export function GlobalNav() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
+          gap: 'var(--sp-5)',
         }}
       >
-        {/* Brand logo */}
         <Link
           href="/"
+          className="nav-brand"
           style={{
             fontFamily: 'var(--font-mono)',
-            fontSize: '1rem',
+            fontSize: '0.9375rem',
             fontWeight: 700,
             letterSpacing: '0.12em',
             color: 'var(--c-ivory)',
             display: 'flex',
             alignItems: 'center',
-            gap: '8px',
+            gap: '10px',
+            flex: '0 0 auto',
           }}
         >
-          <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: 'var(--c-ember)' }} />
+          <span className="nav-brand__dot" aria-hidden="true" />
           HALDEN IRIS
         </Link>
 
-        {/* Desktop links */}
         <nav
-          aria-label="Primary navigation"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '24px',
-          }}
-          className="desktop-nav"
+          aria-label="Primary"
+          className="nav-desktop"
+          style={{ alignItems: 'center', gap: 'var(--sp-5)' }}
         >
-          <a href="/#overview" style={{ fontSize: '0.875rem', color: 'var(--text-2)', transition: 'color var(--dur-fast)' }}>
-            Overview
-          </a>
-          <a href="/#highlights" style={{ fontSize: '0.875rem', color: 'var(--text-2)', transition: 'color var(--dur-fast)' }}>
-            Highlights
-          </a>
-          <a href="/#explore" style={{ fontSize: '0.875rem', color: 'var(--text-2)', transition: 'color var(--dur-fast)' }}>
-            Explore
-          </a>
-          <a href="/#models" style={{ fontSize: '0.875rem', color: 'var(--text-2)', transition: 'color var(--dur-fast)' }}>
-            Models
-          </a>
-          <a href="/#build" style={{ fontSize: '0.875rem', color: 'var(--text-2)', transition: 'color var(--dur-fast)' }}>
-            Build
-          </a>
-          <a href="/#compare" style={{ fontSize: '0.875rem', color: 'var(--text-2)', transition: 'color var(--dur-fast)' }}>
-            Compare
-          </a>
-          <Link href="/specs" style={{ fontSize: '0.875rem', color: 'var(--text-2)', transition: 'color var(--dur-fast)' }}>
-            Tech Specs
-          </Link>
+          {NAV_ITEMS.map((item) => {
+            const current = isCurrent(item.sectionId, item.href);
+            // In-page jumps must stay native anchors so the hash lands.
+            return item.sectionId === null ? (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="nav-link"
+                aria-current={current ? 'page' : undefined}
+              >
+                {item.label}
+              </Link>
+            ) : (
+              <a
+                key={item.href}
+                href={item.href}
+                className="nav-link"
+                aria-current={current ? 'true' : undefined}
+              >
+                {item.label}
+              </a>
+            );
+          })}
         </nav>
 
-        {/* Action button */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: '0 0 auto' }}>
           <Button size="sm" variant="primary" onClick={openReserve}>
             Reserve
           </Button>
 
-          {/* Mobile hamburger button */}
           <button
+            ref={toggleRef}
             type="button"
-            className="mobile-menu-btn"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Toggle mobile menu"
-            aria-expanded={mobileMenuOpen}
-            style={{
-              padding: '8px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '4px',
-            }}
+            className="nav-menu-btn"
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={menuOpen}
+            aria-controls={drawerId}
           >
-            <span style={{ width: '20px', height: '2px', backgroundColor: 'var(--c-ivory)' }} />
-            <span style={{ width: '20px', height: '2px', backgroundColor: 'var(--c-ivory)' }} />
-            <span style={{ width: '20px', height: '2px', backgroundColor: 'var(--c-ivory)' }} />
+            <span className="nav-menu-btn__bar" aria-hidden="true" />
+            <span className="nav-menu-btn__bar" aria-hidden="true" />
+            <span className="nav-menu-btn__bar" aria-hidden="true" />
           </button>
         </div>
       </div>
 
-      {/* Mobile Drawer Menu */}
-      {mobileMenuOpen && (
-        <div
-          style={{
-            position: 'fixed',
-            top: 'var(--nav-h)',
-            left: 0,
-            right: 0,
-            backgroundColor: 'var(--c-graphite)',
-            borderBottom: '1px solid var(--line)',
-            padding: '24px var(--gutter)',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '16px',
-            boxShadow: 'var(--shadow-2)',
-          }}
+      {menuOpen && (
+        <nav
+          id={drawerId}
+          ref={drawerRef}
+          aria-label="Mobile"
+          className="nav-drawer"
         >
-          <a href="/#overview" onClick={() => setMobileMenuOpen(false)}>Overview</a>
-          <a href="/#highlights" onClick={() => setMobileMenuOpen(false)}>Highlights</a>
-          <a href="/#explore" onClick={() => setMobileMenuOpen(false)}>Explore</a>
-          <a href="/#models" onClick={() => setMobileMenuOpen(false)}>Models</a>
-          <a href="/#build" onClick={() => setMobileMenuOpen(false)}>Build</a>
-          <a href="/#compare" onClick={() => setMobileMenuOpen(false)}>Compare</a>
-          <Link href="/specs" onClick={() => setMobileMenuOpen(false)}>Tech Specs</Link>
-        </div>
+          {NAV_ITEMS.map((item) => {
+            const current = isCurrent(item.sectionId, item.href);
+            return item.sectionId === null ? (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="nav-drawer__link"
+                onClick={closeMenu}
+                aria-current={current ? 'page' : undefined}
+              >
+                {item.label}
+              </Link>
+            ) : (
+              <a
+                key={item.href}
+                href={item.href}
+                className="nav-drawer__link"
+                onClick={closeMenu}
+                aria-current={current ? 'true' : undefined}
+              >
+                {item.label}
+              </a>
+            );
+          })}
+        </nav>
       )}
     </header>
   );

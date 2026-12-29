@@ -14,12 +14,12 @@ export function SensorStack({
 }: SensorStackProps) {
   return (
     <div
-      className={className}
+      className={`sensor-stack ${className}`.trim()}
       style={{
         perspective: '1400px',
         width: '100%',
         maxWidth: '560px',
-        height: '420px',
+        height: 'var(--stack-h, 420px)',
         position: 'relative',
         display: 'flex',
         alignItems: 'center',
@@ -27,12 +27,15 @@ export function SensorStack({
       }}
     >
       <div
+        className="sensor-stack__plate"
         style={{
           width: '380px',
           height: '280px',
           position: 'relative',
           transformStyle: 'preserve-3d',
-          transform: 'rotateX(58deg) rotateZ(-32deg)',
+          /* The rotated plate is wider than its 380px box, so the whole
+             assembly is scaled down rather than clipped on small screens. */
+          transform: 'scale(var(--stack-scale, 1)) rotateX(58deg) rotateZ(-32deg)',
           transition: 'transform var(--dur-slow) var(--ease-out-expo)',
         }}
       >
