@@ -11,12 +11,12 @@
   --c-ivory: #F4F1EC;
   --c-ember: #FF5A2C;
   --c-ember-hi: #FF7348;
-  --c-ember-lo: #D93F14;
+  --c-ember-lo: #A62E0D;   /* AA on every light surface, tinted ones included (>=5.1:1) */
   --c-amber: #FFC857;
   --c-ivory-2: #A9A6A0;
-  --c-ivory-3: #86837E;
+  --c-ivory-3: #96938E;    /* AA on void, carbon and carbon-2 (>=5.0:1) */
   --c-ink-2: #5B5851;
-  --c-ink-3: #7A776F;
+  --c-ink-3: #656259;      /* AA on paper, paper-2 and paper-card (>=4.85:1) */
 
   /* TD-15 Finish-specific art custom properties */
   --c-finish-graphite: #141417;

@@ -8,37 +8,45 @@ export function HighlightsRail() {
     <section id="highlights" data-theme="dark">
       <div className="container">
         <Eyebrow>{SECTION_COPY.highlights.eyebrow}</Eyebrow>
-        <h2 style={{ fontSize: 'var(--fs-headline)', marginBottom: '40px' }}>
-          {SECTION_COPY.highlights.title}
-        </h2>
-
-        {/* Horizontal Rail */}
         <div
-          role="region"
-          aria-label="Highlights"
-          tabIndex={0}
           style={{
             display: 'flex',
-            gap: '24px',
-            overflowX: 'auto',
-            paddingBottom: '24px',
-            outline: 'none',
+            flexWrap: 'wrap',
+            alignItems: 'baseline',
+            justifyContent: 'space-between',
+            gap: 'var(--sp-3)',
+            marginBottom: 'var(--sp-7)',
           }}
         >
+          <h2 style={{ fontSize: 'var(--fs-headline)', margin: 0 }}>
+            {SECTION_COPY.highlights.title}
+          </h2>
+          <p className="rail-hint" style={{ margin: 0 }}>
+            Scroll for all {HIGHLIGHTS_DATA.length}
+          </p>
+        </div>
+
+        <ul
+          className="rail"
+          tabIndex={0}
+          role="list"
+          aria-label="Product highlights"
+          style={{ listStyle: 'none', margin: 0, padding: '4px 0 var(--sp-5)' }}
+        >
           {HIGHLIGHTS_DATA.map((card, idx) => (
-            <div
+            <li
               key={card.id}
+              className="card"
               style={{
-                flex: '0 0 340px',
+                flex: '0 0 min(340px, 82vw)',
                 backgroundColor: 'var(--surface)',
                 borderRadius: 'var(--r-md)',
-                padding: '32px 28px',
+                padding: 'var(--sp-6) var(--sp-5)',
                 border: '1px solid var(--line)',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between',
-                minHeight: '280px',
-                transition: 'transform var(--dur-fast) var(--ease-standard), border-color var(--dur-fast)',
+                minHeight: '288px',
               }}
             >
               <div>
@@ -46,21 +54,21 @@ export function HighlightsRail() {
                   style={{
                     fontFamily: 'var(--font-mono)',
                     fontSize: '0.75rem',
-                    color: 'var(--c-ember)',
+                    color: 'var(--accent-text)',
                     fontWeight: 600,
                     textTransform: 'uppercase',
                     letterSpacing: '0.08em',
                     display: 'block',
-                    marginBottom: '12px',
+                    marginBottom: 'var(--sp-3)',
                   }}
                 >
-                  0{idx + 1} · {card.theme}
+                  {String(idx + 1).padStart(2, '0')} · {card.theme}
                 </span>
                 <h3
                   style={{
                     fontSize: 'var(--fs-title)',
                     lineHeight: 'var(--lh-title)',
-                    marginBottom: '16px',
+                    marginBottom: 'var(--sp-4)',
                     color: 'var(--text)',
                   }}
                 >
@@ -73,22 +81,23 @@ export function HighlightsRail() {
 
               <a
                 href={card.targetId}
+                className="card__link"
                 style={{
-                  marginTop: '24px',
+                  marginTop: 'var(--sp-5)',
                   fontFamily: 'var(--font-mono)',
                   fontSize: '0.75rem',
-                  color: 'var(--c-ember-hi)',
+                  color: 'var(--accent-text)',
                   fontWeight: 600,
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
                 }}
               >
-                Learn more →
+                {/* Names the destination for anyone listing links out of context */}
+                <span className="visually-hidden">{card.theme}: </span>
+                Learn more
+                <span aria-hidden="true">→</span>
               </a>
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );

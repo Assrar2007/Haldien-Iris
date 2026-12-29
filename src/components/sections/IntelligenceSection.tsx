@@ -21,7 +21,7 @@ export function IntelligenceSection() {
   return (
     <section id="intelligence" data-theme="dark-2">
       <div className="container">
-        <div style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 40px' }}>
+        <div data-reveal style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 40px' }}>
           <Eyebrow>{SECTION_COPY.intelligence.eyebrow}</Eyebrow>
           <h2 style={{ fontSize: 'var(--fs-headline)', marginBottom: '16px', color: 'var(--text)' }}>
             {SECTION_COPY.intelligence.title}
@@ -35,8 +35,9 @@ export function IntelligenceSection() {
         <div style={{ maxWidth: '820px', margin: '0 auto' }}>
           <AutofocusScene reticleX={pos.x} reticleY={pos.y} isLocked={true} />
 
-          {/* Mode Selector Buttons */}
           <div
+            role="group"
+            aria-label="Autofocus mode"
             style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
@@ -50,6 +51,8 @@ export function IntelligenceSection() {
                 <button
                   key={mode.id}
                   type="button"
+                  className="option"
+                  aria-pressed={isActive}
                   onClick={() => setActiveMode(idx)}
                   style={{
                     padding: '20px',

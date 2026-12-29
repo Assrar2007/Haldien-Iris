@@ -8,86 +8,33 @@ import { Button } from '@/components/ui/Button';
 import { Eyebrow } from '@/components/ui/Primitives';
 import { useReserve } from '@/providers/ReserveProvider';
 import { useProductState } from '@/providers/ProductStateProvider';
+import { CANONICAL_MODELS } from '@/content/models';
 import { SECTION_COPY } from '@/content/copy';
+import { formatCurrencyINR } from '@/lib/product/pricing';
 
 export function Hero() {
   const { openReserve } = useReserve();
   const { state } = useProductState();
+  const currentModel = CANONICAL_MODELS[state.model];
 
   return (
     <section
       id="overview"
       data-theme="dark"
-      style={{
-        minHeight: '100vh',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'center',
-        padding: '0',
-        overflow: 'hidden',
-        position: 'relative',
-      }}
+      style={{ padding: 0, overflow: 'hidden', position: 'relative' }}
     >
       <HeroDriver>
-        <div
-          style={{
-            minHeight: '100vh',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            position: 'relative',
-            padding: 'var(--nav-h) var(--gutter) 48px',
-          }}
-        >
-          {/* Centered Iris Aperture + Camera Art Assembly */}
-          <div
-            style={{
-              position: 'relative',
-              width: 'min(78vmin, 620px)',
-              height: 'min(78vmin, 620px)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            {/* The 9-blade Iris Aperture with 3 Sectors */}
-            <div style={{ position: 'absolute', inset: 0 }}>
-              <IrisAperture />
-            </div>
-
-            {/* Product Camera Art */}
-            <div
-              id="hero-product-art"
-              style={{
-                position: 'relative',
-                width: '75%',
-                height: '75%',
-                zIndex: 2,
-              }}
-            >
-              <ProductArt model={state.model} finish={state.finish} view="front" />
-            </div>
-          </div>
-
-          {/* Headline and CTAs Block */}
-          <div
-            id="hero-headline-block"
-            style={{
-              position: 'relative',
-              zIndex: 3,
-              textAlign: 'center',
-              maxWidth: '820px',
-              marginTop: '24px',
-            }}
-          >
+        <div className="hero-stage">
+          {/* Headline leads, so the purpose and the primary action are
+              readable before the art on every viewport. */}
+          <div id="hero-headline-block" className="hero-copy">
             <Eyebrow>{SECTION_COPY.hero.eyebrow}</Eyebrow>
             <h1
               style={{
                 fontSize: 'var(--fs-display-xl)',
                 lineHeight: 'var(--lh-xl)',
                 letterSpacing: 'var(--ls-xl)',
-                marginBottom: '16px',
+                marginBottom: 'var(--sp-4)',
                 color: 'var(--c-ivory)',
               }}
             >
@@ -97,42 +44,47 @@ export function Hero() {
               style={{
                 fontSize: 'var(--fs-body-l)',
                 color: 'var(--text-2)',
-                margin: '0 auto 28px',
-                maxWidth: '540px',
+                margin: '0 0 var(--sp-6)',
+                maxWidth: '46ch',
               }}
             >
               {SECTION_COPY.hero.subtitle}
             </p>
-            <div style={{ display: 'flex', gap: '16px', justifyContent: 'center' }}>
+
+            <div className="hero-actions">
               <Button size="lg" variant="primary" onClick={openReserve}>
                 {SECTION_COPY.hero.ctaReserve}
               </Button>
-              <Button size="lg" variant="ghost" onClick={() => {
-                const el = document.getElementById('explore');
-                el?.scrollIntoView({ behavior: 'auto' });
-              }}>
+              {/* A real anchor: it works before hydration and can be opened
+                  in a new tab, unlike a scripted scrollIntoView. */}
+              <a href="#explore" className="hero-secondary-cta">
                 {SECTION_COPY.hero.ctaExplore}
-              </Button>
+                <span aria-hidden="true">↓</span>
+              </a>
+            </div>
+
+            <p className="hero-meta">
+              {currentModel.name} · from {formatCurrencyINR(currentModel.price)} ·
+              concept showcase
+            </p>
+          </div>
+
+          <div className="hero-art">
+            <div style={{ position: 'absolute', inset: 0 }} aria-hidden="true">
+              <IrisAperture />
+            </div>
+
+            <div
+              id="hero-product-art"
+              style={{ position: 'relative', width: '75%', height: '75%', zIndex: 2 }}
+            >
+              <ProductArt model={state.model} finish={state.finish} view="front" />
             </div>
           </div>
 
-          {/* Scroll cue */}
-          <div
-            id="hero-scroll-cue"
-            style={{
-              position: 'absolute',
-              bottom: '24px',
-              left: '50%',
-              transform: 'translateX(-50%)',
-              fontFamily: 'var(--font-mono)',
-              fontSize: '0.6875rem',
-              letterSpacing: '0.1em',
-              color: 'var(--text-3)',
-              textTransform: 'uppercase',
-            }}
-          >
+          <p id="hero-scroll-cue" className="hero-cue" aria-hidden="true">
             ↓ Scroll to explore
-          </div>
+          </p>
         </div>
       </HeroDriver>
     </section>

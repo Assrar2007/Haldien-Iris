@@ -7,7 +7,7 @@ import { SECTION_COPY } from '@/content/copy';
 import { CANONICAL_MODELS, MODEL_ORDER, ModelId } from '@/content/models';
 import { useProductState } from '@/providers/ProductStateProvider';
 import { ProductArt } from '@/components/art/ProductArt';
-import { Button } from '@/components/ui/Button';
+import { ButtonLink } from '@/components/ui/Button';
 
 export function ModelSelector() {
   const { state, setModel } = useProductState();
@@ -21,7 +21,7 @@ export function ModelSelector() {
   return (
     <section id="models" data-theme="light">
       <div className="container">
-        <div style={{ textAlign: 'center', marginBottom: '40px' }}>
+        <div data-reveal style={{ textAlign: 'center', marginBottom: '40px' }}>
           <Eyebrow>{SECTION_COPY.models.eyebrow}</Eyebrow>
           <h2 style={{ fontSize: 'var(--fs-headline)', color: 'var(--text)', marginBottom: '24px' }}>
             {SECTION_COPY.models.title}
@@ -33,6 +33,7 @@ export function ModelSelector() {
             activeId={state.model}
             onChange={(id) => setModel(id as ModelId)}
             ariaLabel="Camera model selector"
+            panelIdFor={(id) => `tabpanel-${id}`}
           />
         </div>
 
@@ -40,6 +41,8 @@ export function ModelSelector() {
         <div
           id={`tabpanel-${state.model}`}
           role="tabpanel"
+          aria-labelledby={`tab-${state.model}`}
+          tabIndex={0}
           style={{
             backgroundColor: 'var(--surface)',
             borderRadius: 'var(--r-lg)',
@@ -63,7 +66,7 @@ export function ModelSelector() {
               style={{
                 fontFamily: 'var(--font-mono)',
                 fontSize: '0.8125rem',
-                color: 'var(--c-ember)',
+                color: 'var(--accent-text)',
                 fontWeight: 600,
                 textTransform: 'uppercase',
                 display: 'block',
@@ -134,12 +137,9 @@ export function ModelSelector() {
                   ₹{currentModel.price.toLocaleString('en-IN')}
                 </strong>
               </div>
-              <Button size="md" variant="primary" onClick={() => {
-                const el = document.getElementById('build');
-                el?.scrollIntoView({ behavior: 'auto' });
-              }}>
+              <ButtonLink href="#build" size="md" variant="primary">
                 Configure {currentModel.name}
-              </Button>
+              </ButtonLink>
             </div>
           </div>
         </div>

@@ -1,0 +1,931 @@
+/* ==========================================================================
+   Component layer
+   Everything here exists because an inline `style` object cannot express it:
+   pseudo-classes (:hover/:focus-visible/:active/:disabled), pseudo-elements,
+   media queries, and vendor pseudo-elements for native controls.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Buttons
+   -------------------------------------------------------------------------- */
+.btn {
+  position: relative;
+  isolation: isolate;
+  transition:
+    transform var(--dur-fast) var(--ease-out-expo),
+    box-shadow var(--dur-fast) var(--ease-standard),
+    background-color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard);
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+  box-shadow: none;
+}
+
+.btn--primary:hover:not(:disabled) {
+  background-color: var(--c-ember-hi);
+  box-shadow:
+    0 0 0 1px rgba(255, 90, 44, 0.55),
+    0 12px 36px -10px rgba(255, 90, 44, 0.6);
+}
+
+.btn--primary:active:not(:disabled) {
+  background-color: var(--c-ember-lo);
+}
+
+.btn--ghost:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent-text);
+  background-color: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.btn--secondary:hover:not(:disabled) {
+  border-color: var(--accent);
+  background-color: var(--surface-2);
+}
+
+/* Busy state for async submits */
+.btn[data-busy='true'] {
+  cursor: progress;
+}
+
+.btn__spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  animation: btn-spin 700ms linear infinite;
+  flex: 0 0 auto;
+}
+
+@keyframes btn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. Global navigation
+   The desktop link row and the hamburger are mutually exclusive. Before this
+   rule existed both rendered at every width.
+   -------------------------------------------------------------------------- */
+.nav-desktop {
+  display: none;
+}
+
+.nav-menu-btn {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  border-radius: var(--r-xs);
+  transition: background-color var(--dur-fast) var(--ease-standard);
+}
+
+.nav-menu-btn:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.nav-menu-btn__bar {
+  width: 20px;
+  height: 2px;
+  background-color: var(--c-ivory);
+  border-radius: 2px;
+  transition:
+    transform var(--dur-fast) var(--ease-out-expo),
+    opacity var(--dur-instant) var(--ease-standard);
+}
+
+.nav-menu-btn[aria-expanded='true'] .nav-menu-btn__bar:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.nav-menu-btn[aria-expanded='true'] .nav-menu-btn__bar:nth-child(2) {
+  opacity: 0;
+}
+
+.nav-menu-btn[aria-expanded='true'] .nav-menu-btn__bar:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+@media (min-width: 1024px) {
+  .nav-desktop {
+    display: flex;
+  }
+
+  .nav-menu-btn {
+    display: none;
+  }
+}
+
+/* Nav links: hover + current-section underline */
+.nav-link {
+  position: relative;
+  padding: 6px 2px;
+  font-size: 0.875rem;
+  color: var(--c-ivory-2);
+  transition: color var(--dur-fast) var(--ease-standard);
+  white-space: nowrap;
+}
+
+.nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background-color: var(--c-ember);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--dur-base) var(--ease-out-expo);
+}
+
+.nav-link:hover,
+.nav-link[aria-current='true'],
+.nav-link[aria-current='page'] {
+  color: var(--c-ivory);
+}
+
+.nav-link:hover::after,
+.nav-link[aria-current='true']::after,
+.nav-link[aria-current='page']::after {
+  transform: scaleX(1);
+}
+
+/* Brand mark */
+.nav-brand__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--c-ember);
+  box-shadow: 0 0 0 0 rgba(255, 90, 44, 0.55);
+  transition: box-shadow var(--dur-base) var(--ease-out-expo);
+}
+
+.nav-brand:hover .nav-brand__dot {
+  box-shadow: 0 0 0 5px rgba(255, 90, 44, 0.18);
+}
+
+/* Mobile drawer */
+.nav-drawer {
+  position: fixed;
+  top: var(--nav-h);
+  left: 0;
+  right: 0;
+  max-height: calc(100dvh - var(--nav-h));
+  overflow-y: auto;
+  background-color: var(--c-graphite);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding: var(--sp-5) var(--gutter) var(--sp-6);
+  box-shadow: var(--shadow-2);
+  z-index: var(--z-nav);
+}
+
+.nav-drawer__link {
+  display: block;
+  padding: 14px 4px;
+  font-size: 1.0625rem;
+  color: var(--c-ivory-2);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  transition:
+    color var(--dur-fast) var(--ease-standard),
+    padding-left var(--dur-fast) var(--ease-out-expo);
+}
+
+.nav-drawer__link:hover,
+.nav-drawer__link[aria-current='true'],
+.nav-drawer__link[aria-current='page'] {
+  color: var(--c-ember-hi);
+  padding-left: 10px;
+}
+
+/* --------------------------------------------------------------------------
+   3. Sticky product bar — stays mounted so it can actually transition
+   -------------------------------------------------------------------------- */
+.product-bar {
+  transform: translateY(-100%);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    transform var(--dur-base) var(--ease-out-expo),
+    opacity var(--dur-fast) var(--ease-standard),
+    visibility 0s linear var(--dur-base);
+}
+
+.product-bar[data-visible='true'] {
+  transform: translateY(0);
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.product-bar__link {
+  font-size: 0.8125rem;
+  color: var(--text-2);
+  transition: color var(--dur-fast) var(--ease-standard);
+}
+
+.product-bar__link:hover {
+  color: var(--c-ember-hi);
+}
+
+/* The bar keeps only the price and the primary action on narrow screens */
+.product-bar__hide-sm {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .product-bar__hide-sm {
+    display: inline;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. Cards — hover lift, keyboard-reachable link affordance
+   -------------------------------------------------------------------------- */
+.card {
+  transition:
+    transform var(--dur-base) var(--ease-out-expo),
+    border-color var(--dur-fast) var(--ease-standard),
+    box-shadow var(--dur-base) var(--ease-out-expo);
+}
+
+.card:hover,
+.card:focus-within {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  box-shadow: var(--shadow);
+}
+
+.card__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: gap var(--dur-fast) var(--ease-out-expo);
+}
+
+.card__link:hover {
+  gap: 12px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* --------------------------------------------------------------------------
+   5. Horizontal rails — real, reachable overflow on every viewport
+   -------------------------------------------------------------------------- */
+.rail {
+  display: flex;
+  gap: var(--sp-5);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-left: var(--gutter);
+  padding-bottom: var(--sp-5);
+  /* Keep the focus ring of a focused card from being clipped */
+  padding-top: var(--sp-1);
+  -webkit-overflow-scrolling: touch;
+}
+
+.rail > * {
+  scroll-snap-align: start;
+}
+
+.rail::-webkit-scrollbar {
+  height: 6px;
+}
+
+.rail::-webkit-scrollbar-track {
+  background-color: color-mix(in srgb, var(--text) 8%, transparent);
+  border-radius: var(--r-pill);
+}
+
+.rail::-webkit-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--accent) 65%, transparent);
+  border-radius: var(--r-pill);
+}
+
+.rail {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--accent) 65%, transparent)
+    color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.rail-hint {
+  font-family: var(--font-mono);
+  font-size: var(--fs-footnote);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+/*
+ * When the scene gate passes, LensDriver pins the section and translates the
+ * track horizontally, so native overflow must be off. When it does not pass
+ * (mobile, short viewport, reduced motion) the same markup falls back to a
+ * normal scrollable rail. `data-pinned` is set by the driver.
+ */
+.lens-motion-host {
+  overflow: visible;
+}
+
+.lens-motion-host[data-pinned='true'] {
+  overflow: hidden;
+}
+
+.lens-motion-host[data-pinned='true'] .lens-track-wrapper {
+  display: flex;
+  width: max-content;
+}
+
+.lens-motion-host[data-pinned='true'] .rail {
+  overflow-x: visible;
+  scroll-snap-type: none;
+}
+
+/* --------------------------------------------------------------------------
+   6. Option / choice buttons (finish swatches, kit pickers, hotspot chips)
+   -------------------------------------------------------------------------- */
+.option {
+  transition:
+    transform var(--dur-fast) var(--ease-out-expo),
+    border-color var(--dur-fast) var(--ease-standard),
+    background-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard);
+}
+
+.option:hover:not(:disabled) {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.option:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.option:disabled {
+  cursor: not-allowed;
+}
+
+.option[aria-pressed='true'],
+.option[aria-checked='true'] {
+  border-color: var(--accent);
+}
+
+/* Tabs */
+.tab {
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard),
+    box-shadow var(--dur-fast) var(--ease-standard);
+}
+
+.tab:hover[aria-selected='false'] {
+  color: var(--text);
+  background-color: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+/* --------------------------------------------------------------------------
+   7. Range slider — `appearance: none` removes the native thumb, so one has
+   to be drawn back in for every engine or the control is invisible.
+   -------------------------------------------------------------------------- */
+.range {
+  width: 100%;
+  height: 24px;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  cursor: pointer;
+  display: block;
+}
+
+.range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: var(--range-track);
+}
+
+.range::-moz-range-track {
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: var(--range-track);
+}
+
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: var(--c-ember);
+  border: 2px solid var(--c-void);
+  box-shadow: 0 2px 10px -2px rgba(0, 0, 0, 0.7);
+  transition:
+    transform var(--dur-fast) var(--ease-out-back),
+    box-shadow var(--dur-fast) var(--ease-standard);
+}
+
+.range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--c-ember);
+  border: 2px solid var(--c-void);
+  box-shadow: 0 2px 10px -2px rgba(0, 0, 0, 0.7);
+  transition:
+    transform var(--dur-fast) var(--ease-out-back),
+    box-shadow var(--dur-fast) var(--ease-standard);
+}
+
+.range:hover::-webkit-slider-thumb,
+.range:focus-visible::-webkit-slider-thumb {
+  transform: scale(1.12);
+  box-shadow: var(--glow-ember);
+}
+
+.range:hover::-moz-range-thumb,
+.range:focus-visible::-moz-range-thumb {
+  transform: scale(1.12);
+  box-shadow: var(--glow-ember);
+}
+
+.range:focus-visible {
+  outline: 2px solid var(--c-ember);
+  outline-offset: 4px;
+}
+
+.range-scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-footnote);
+  color: var(--text-3);
+}
+
+.range-scale > button {
+  padding: 2px 6px;
+  border-radius: var(--r-xs);
+  color: inherit;
+  transition: color var(--dur-fast) var(--ease-standard);
+}
+
+.range-scale > button:hover,
+.range-scale > button[aria-current='true'] {
+  color: var(--accent-text);
+}
+
+/* --------------------------------------------------------------------------
+   8. Form fields
+   -------------------------------------------------------------------------- */
+.field {
+  margin-bottom: var(--sp-4);
+}
+
+.field__label {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: var(--fw-medium);
+  margin-bottom: 6px;
+}
+
+.field__input {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: var(--r-xs);
+  background-color: var(--c-void);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: var(--c-ivory);
+  font-family: var(--font-text);
+  font-size: 0.9375rem;
+  transition:
+    border-color var(--dur-fast) var(--ease-standard),
+    box-shadow var(--dur-fast) var(--ease-standard);
+}
+
+.field__input::placeholder {
+  color: var(--c-ivory-3);
+}
+
+.field__input:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* No `outline: none` here — the global :focus-visible ring must survive. */
+.field__input:focus-visible {
+  border-color: var(--c-ember);
+}
+
+.field__input[aria-invalid='true'] {
+  border-color: var(--c-ember-lo);
+  box-shadow: 0 0 0 3px rgba(217, 63, 20, 0.18);
+}
+
+.field__error {
+  display: block;
+  margin-top: 6px;
+  font-size: var(--fs-footnote);
+  color: var(--c-ember-hi);
+}
+
+/* --------------------------------------------------------------------------
+   9. Dialog
+   -------------------------------------------------------------------------- */
+.dialog-backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(11, 11, 13, 0.85);
+  backdrop-filter: blur(8px);
+  animation: fade-in var(--dur-fast) var(--ease-standard) both;
+}
+
+.dialog-sheet {
+  animation: sheet-in var(--dur-base) var(--ease-out-expo) both;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+}
+
+.dialog-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard);
+}
+
+.dialog-close:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: var(--c-ivory);
+}
+
+/* Locks the page behind an open dialog without losing scroll position */
+body[data-scroll-locked='true'] {
+  overflow: hidden;
+}
+
+/* --------------------------------------------------------------------------
+   10. Data tables — the first column stays readable while the rest scrolls
+   -------------------------------------------------------------------------- */
+.table-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.spec-table {
+  width: 100%;
+  text-align: left;
+  min-width: 640px;
+}
+
+.spec-table th[scope='row'],
+.spec-table thead th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background-color: var(--surface);
+}
+
+.spec-table tbody tr:hover td,
+.spec-table tbody tr:hover th[scope='row'] {
+  background-color: color-mix(in srgb, var(--accent) 7%, var(--surface));
+}
+
+/* --------------------------------------------------------------------------
+   11. Disclosure (FAQ)
+   -------------------------------------------------------------------------- */
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq summary {
+  list-style: none;
+}
+
+.faq summary:hover {
+  color: var(--accent-text);
+}
+
+.faq__sign {
+  transition: transform var(--dur-base) var(--ease-out-expo);
+}
+
+.faq[open] .faq__sign {
+  transform: rotate(45deg);
+}
+
+/* --------------------------------------------------------------------------
+   12. Scroll reveal — progressive enhancement only.
+   Content is visible by default; the reveal class is added by script, so
+   nothing is hidden when JS, IntersectionObserver or motion is unavailable.
+   -------------------------------------------------------------------------- */
+.reveal-ready [data-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity var(--dur-slow) var(--ease-out-expo),
+    transform var(--dur-slow) var(--ease-out-expo);
+}
+
+.reveal-ready [data-reveal][data-revealed='true'] {
+  opacity: 1;
+  transform: none;
+}
+
+/* --------------------------------------------------------------------------
+   13. Motion preferences — the final word over everything above
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .reveal-ready [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .btn:hover:not(:disabled),
+  .card:hover,
+  .card:focus-within,
+  .option:hover:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   14. Section rhythm on small screens
+   -------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  :root {
+    --section-pad: 72px;
+  }
+}
+
+/* Anything taller than the viewport inside a pinned scene must still fit */
+.scene-stage {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-5);
+  padding: calc(var(--nav-h) + var(--sp-6)) var(--gutter) var(--sp-7);
+}
+
+/* Print: drop the fixed chrome so the page is readable on paper */
+@media print {
+  .nav-root,
+  .product-bar,
+  .skip-link {
+    display: none !important;
+  }
+
+  section {
+    padding: 24px 0 !important;
+    break-inside: avoid;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   15. Configurator layout
+   Summary first on narrow screens (the user sees the price while choosing),
+   sticky beside the steps once there is room for two columns.
+   -------------------------------------------------------------------------- */
+.config-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--sp-7);
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .config-grid {
+    grid-template-columns: minmax(320px, 420px) 1fr;
+    gap: var(--sp-8);
+  }
+
+  .config-summary {
+    position: sticky;
+    /* Clears the fixed nav and the product bar */
+    top: calc(var(--nav-h) + var(--bar-h) + var(--sp-5));
+  }
+}
+
+/* --------------------------------------------------------------------------
+   16. Hero
+   Copy first on narrow screens; a two-column split once there is width, so
+   the primary action is above the fold at every size.
+   -------------------------------------------------------------------------- */
+.hero-stage {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: 1fr;
+  align-content: center;
+  justify-items: center;
+  gap: var(--sp-6);
+  padding: calc(var(--nav-h) + var(--sp-7)) var(--gutter) var(--sp-9);
+  max-width: var(--container-wide);
+  margin-inline: auto;
+  text-align: center;
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 3;
+  max-width: 44rem;
+  order: 1;
+}
+
+.hero-copy p {
+  margin-inline: auto;
+}
+
+.hero-art {
+  position: relative;
+  width: min(62vmin, 460px);
+  height: min(62vmin, 460px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  order: 2;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+  justify-content: center;
+  align-items: center;
+}
+
+.hero-secondary-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 var(--sp-3);
+  font-size: 1.0625rem;
+  color: var(--c-ivory);
+  border-bottom: 1px solid rgba(244, 241, 236, 0.3);
+  transition:
+    color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard),
+    gap var(--dur-fast) var(--ease-out-expo);
+}
+
+.hero-secondary-cta:hover {
+  color: var(--c-ember-hi);
+  border-color: var(--c-ember);
+  gap: 12px;
+}
+
+.hero-meta {
+  margin: var(--sp-5) auto 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+  letter-spacing: 0.04em;
+}
+
+.hero-cue {
+  position: absolute;
+  bottom: var(--sp-5);
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  color: var(--text-3);
+  text-transform: uppercase;
+  margin: 0;
+}
+
+@media (min-width: 1024px) {
+  .hero-stage {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    justify-items: start;
+    text-align: left;
+    gap: var(--sp-8);
+  }
+
+  .hero-copy p,
+  .hero-meta {
+    margin-inline: 0;
+  }
+
+  .hero-actions {
+    justify-content: flex-start;
+  }
+
+  .hero-art {
+    justify-self: center;
+    width: min(46vmin, 520px);
+    height: min(46vmin, 520px);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   17. Footer
+   -------------------------------------------------------------------------- */
+.footer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  font-size: 0.875rem;
+  color: var(--text-2);
+  border-bottom: 1px solid transparent;
+  transition:
+    color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard);
+}
+
+.footer-link:hover {
+  color: var(--accent-text);
+  border-bottom-color: currentColor;
+}
+
+/* --------------------------------------------------------------------------
+   18. Diagram hotspots
+   The dot stays 32px for the diagram's sake; the pointer target is widened
+   to 44px with a transparent pseudo-element so it meets WCAG 2.5.8.
+   -------------------------------------------------------------------------- */
+.hotspot::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
+
+.hotspot:hover,
+.hotspot:focus-visible {
+  transform: translate(-50%, -50%) scale(1.12);
+  z-index: 2;
+}
+
+/* --------------------------------------------------------------------------
+   19. Sensor stack
+   The exploded plate is rotated in 3D, so its painted box is noticeably
+   wider than its 380px layout box. Scale the assembly down on narrow
+   viewports instead of letting the edges be clipped away.
+   -------------------------------------------------------------------------- */
+.sensor-stack {
+  --stack-scale: 1;
+  --stack-h: 420px;
+}
+
+@media (max-width: 720px) {
+  .sensor-stack {
+    --stack-scale: 0.72;
+    --stack-h: 320px;
+  }
+}
+
+@media (max-width: 420px) {
+  .sensor-stack {
+    --stack-scale: 0.58;
+    --stack-h: 270px;
+  }
+}

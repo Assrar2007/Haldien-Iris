@@ -1,14 +1,27 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useCallback,
+  useMemo,
+} from 'react';
 import { ProductState, DEFAULT_PRODUCT_STATE } from '@/lib/product/types';
 import { ModelId } from '@/content/models';
 import { FinishId, KitId, CardId } from '@/content/options';
-import { resolveCompatibility } from '@/lib/product/compatibility';
+import { resolveCompatibilityWithReport } from '@/lib/product/compatibility';
 import { serializeStateToQuery, parseQueryToState } from '@/lib/product/codec';
 
 interface ProductStateContextValue {
   state: ProductState;
+  /**
+   * Notes describing any option the last change had to rewrite for
+   * compatibility. Empty when the change was applied as asked.
+   */
+  conflicts: string[];
+  dismissConflicts: () => void;
   setModel: (model: ModelId) => void;
   setFinish: (finish: FinishId) => void;
   setKit: (kit: KitId) => void;
@@ -19,21 +32,23 @@ const ProductStateContext = createContext<ProductStateContextValue | null>(null)
 
 export function ProductStateProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<ProductState>(DEFAULT_PRODUCT_STATE);
+  const [conflicts, setConflicts] = useState<string[]>([]);
 
-  // Initialize from URL on client mount
+  // Hydrate from the URL once on mount, and follow back/forward navigation.
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const urlState = parseQueryToState(window.location.search);
-    setState(urlState);
+    setState(parseQueryToState(window.location.search));
 
     const onPopState = () => {
       setState(parseQueryToState(window.location.search));
+      setConflicts([]);
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  // Sync state to HTML attributes and URL query
+  // Mirror state onto the document and the query string, so a build is
+  // shareable and the CSS finish hooks stay in sync.
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const root = document.documentElement;
@@ -43,37 +58,43 @@ export function ProductStateProvider({ children }: { children: React.ReactNode }
     root.setAttribute('data-card', state.card);
 
     const query = serializeStateToQuery(state);
-    const newUrl = `${window.location.pathname}?${query}${window.location.hash}`;
     if (window.location.search !== `?${query}`) {
-      window.history.replaceState(null, '', newUrl);
+      window.history.replaceState(
+        null,
+        '',
+        `${window.location.pathname}?${query}${window.location.hash}`
+      );
     }
   }, [state]);
 
-  const setModel = useCallback((model: ModelId) => {
-    setState((prev) => resolveCompatibility({ ...prev, model }));
+  const applyChange = useCallback((patch: Partial<ProductState>) => {
+    setState((prev) => {
+      const { state: next, changes } = resolveCompatibilityWithReport({
+        ...prev,
+        ...patch,
+      });
+      setConflicts(changes);
+      return next;
+    });
   }, []);
 
-  const setFinish = useCallback((finish: FinishId) => {
-    setState((prev) => resolveCompatibility({ ...prev, finish }));
-  }, []);
-
-  const setKit = useCallback((kit: KitId) => {
-    setState((prev) => resolveCompatibility({ ...prev, kit }));
-  }, []);
-
-  const setCard = useCallback((card: CardId) => {
-    setState((prev) => resolveCompatibility({ ...prev, card }));
-  }, []);
+  const setModel = useCallback((model: ModelId) => applyChange({ model }), [applyChange]);
+  const setFinish = useCallback((finish: FinishId) => applyChange({ finish }), [applyChange]);
+  const setKit = useCallback((kit: KitId) => applyChange({ kit }), [applyChange]);
+  const setCard = useCallback((card: CardId) => applyChange({ card }), [applyChange]);
+  const dismissConflicts = useCallback(() => setConflicts([]), []);
 
   const value = useMemo(
     () => ({
       state,
+      conflicts,
+      dismissConflicts,
       setModel,
       setFinish,
       setKit,
       setCard,
     }),
-    [state, setModel, setFinish, setKit, setCard]
+    [state, conflicts, dismissConflicts, setModel, setFinish, setKit, setCard]
   );
 
   return (

@@ -10,11 +10,13 @@ import { Button } from '@/components/ui/Button';
 
 export function CompareSection() {
   const { state, setModel } = useProductState();
+  // Spec label column + one column per model; never hard-code this.
+  const columnCount = MODEL_ORDER.length + 1;
 
   return (
     <section id="compare" data-theme="light-2">
       <div className="container">
-        <div style={{ textAlign: 'center', marginBottom: '40px' }}>
+        <div data-reveal style={{ textAlign: 'center', marginBottom: '40px' }}>
           <Eyebrow>{SECTION_COPY.compare.eyebrow}</Eyebrow>
           <h2 style={{ fontSize: 'var(--fs-headline)', color: 'var(--text)' }}>
             {SECTION_COPY.compare.title}
@@ -22,16 +24,23 @@ export function CompareSection() {
         </div>
 
         {/* Semantic Comparison Table */}
+        <p className="rail-hint" style={{ marginBottom: 'var(--sp-3)' }}>
+          Scroll the table sideways on narrow screens
+        </p>
+
         <div
+          className="table-scroll"
+          tabIndex={0}
+          role="region"
+          aria-label="Model comparison table"
           style={{
-            overflowX: 'auto',
             backgroundColor: 'var(--surface)',
             borderRadius: 'var(--r-lg)',
             border: '1px solid var(--line)',
             boxShadow: 'var(--shadow)',
           }}
         >
-          <table style={{ width: '100%', textAlign: 'left' }}>
+          <table className="spec-table">
             <caption className="visually-hidden">
               Comprehensive comparison between Iris S, Iris Pro, and Iris Cine
             </caption>
@@ -70,7 +79,7 @@ export function CompareSection() {
                         <span style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text)' }}>
                           {m.name}
                         </span>
-                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.9375rem', color: 'var(--c-ember-lo)' }}>
+                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.9375rem', color: 'var(--accent-text)' }}>
                           ₹{m.price.toLocaleString('en-IN')}
                         </span>
                         <Button
@@ -95,14 +104,14 @@ export function CompareSection() {
                   {/* Group Header Row */}
                   <tr style={{ backgroundColor: 'var(--surface-2)', borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)' }}>
                     <th
-                      colSpan={4}
+                      colSpan={columnCount}
                       style={{
                         padding: '12px 20px',
                         fontFamily: 'var(--font-mono)',
                         fontSize: '0.75rem',
                         fontWeight: 700,
                         letterSpacing: '0.08em',
-                        color: 'var(--c-ember)',
+                        color: 'var(--accent-text)',
                         textTransform: 'uppercase',
                       }}
                     >

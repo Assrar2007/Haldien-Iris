@@ -10,10 +10,12 @@ export function HeroDriver({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!isGatePassed || typeof window === 'undefined') return;
 
-    let ctx: any;
+    let ctx: gsap.Context | undefined;
+    let cancelled = false;
 
-    import('gsap').then(({ default: gsap }) => {
-      import('gsap/ScrollTrigger').then(({ ScrollTrigger }) => {
+    Promise.all([import('gsap'), import('gsap/ScrollTrigger')])
+      .then(([{ default: gsap }, { ScrollTrigger }]) => {
+        if (cancelled) return;
         gsap.registerPlugin(ScrollTrigger);
 
         ctx = gsap.context(() => {
@@ -128,11 +130,14 @@ export function HeroDriver({ children }: { children: React.ReactNode }) {
             );
           }
         }, rootRef);
+      })
+      .catch(() => {
+        /* GSAP unavailable: the section keeps its static layout. */
       });
-    });
 
     return () => {
-      if (ctx) ctx.revert();
+      cancelled = true;
+      ctx?.revert();
     };
   }, [isGatePassed]);
 

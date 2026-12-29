@@ -18,7 +18,7 @@ export function ConnectivitySection() {
   return (
     <section id="connectivity" data-theme="light-2">
       <div className="container">
-        <div style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 40px' }}>
+        <div data-reveal style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 40px' }}>
           <Eyebrow>{SECTION_COPY.connectivity.eyebrow}</Eyebrow>
           <h2 style={{ fontSize: 'var(--fs-headline)', marginBottom: '16px', color: 'var(--text)' }}>
             {SECTION_COPY.connectivity.title}
@@ -40,8 +40,9 @@ export function ConnectivitySection() {
 
           {/* Active hotspot detail card */}
           <div
+            aria-live="polite"
             style={{
-              padding: '36px',
+              padding: 'clamp(20px, 4vw, 36px)',
               backgroundColor: 'var(--surface)',
               borderRadius: 'var(--r-lg)',
               border: '1px solid var(--line)',
@@ -52,7 +53,7 @@ export function ConnectivitySection() {
               style={{
                 fontFamily: 'var(--font-mono)',
                 fontSize: '0.75rem',
-                color: 'var(--c-ember)',
+                color: 'var(--accent-text)',
                 fontWeight: 600,
                 textTransform: 'uppercase',
                 display: 'block',
@@ -68,15 +69,21 @@ export function ConnectivitySection() {
               {activeSpot?.getDescription(state.model)}
             </p>
 
-            {/* Quick selector buttons */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+            <div
+              role="group"
+              aria-label="Choose an interface"
+              style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}
+            >
               {CANONICAL_HOTSPOTS.map((spot) => (
                 <button
                   key={spot.id}
                   type="button"
+                  className="option"
+                  aria-pressed={activeHotspotId === spot.id}
                   onClick={() => setActiveHotspotId(spot.id)}
                   style={{
-                    padding: '6px 12px',
+                    padding: '10px 14px',
+                    minHeight: '40px',
                     borderRadius: 'var(--r-pill)',
                     border: `1px solid ${activeHotspotId === spot.id ? 'var(--c-ember)' : 'var(--line)'}`,
                     backgroundColor: activeHotspotId === spot.id ? 'var(--c-ember)' : 'var(--surface-2)',

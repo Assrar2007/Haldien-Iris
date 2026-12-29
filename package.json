@@ -7,7 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "check:originality": "node scripts/check-originality.mjs",
     "check:parity": "node scripts/check-gate-parity.mjs"
@@ -20,9 +20,12 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "^3.3.7",
     "@types/node": "^22.10.1",
     "@types/react": "^19.0.1",
     "@types/react-dom": "^19.0.1",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^15.5.27",
     "typescript": "^5.7.2"
   }
 }

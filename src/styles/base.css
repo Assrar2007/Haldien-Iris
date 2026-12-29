@@ -60,6 +60,12 @@ table {
   width: 100%;
 }
 
+/*
+ * The fixed nav + product bar are cleared by `scroll-padding-top` on <html>
+ * above. Do NOT also set `scroll-margin-top` on the targets: the two add up
+ * and every anchor lands one full offset too low.
+ */
+
 /* Accessible focus outline (M-17: 2px ivory ring + 3px offset + 2px ember outer ring) */
 :focus-visible {
   outline: 2px solid var(--c-ember);
@@ -67,8 +73,23 @@ table {
   box-shadow: 0 0 0 5px rgba(244, 241, 236, 0.4);
 }
 
+/* Root theme fallback so a section without data-theme is never unpainted */
+:root {
+  --bg: var(--c-void);
+  --surface: var(--c-carbon);
+  --surface-2: var(--c-carbon-2);
+  --text: var(--c-ivory);
+  --text-2: var(--c-ivory-2);
+  --text-3: var(--c-ivory-3);
+  --line: rgba(255, 255, 255, 0.10);
+  --accent: var(--c-ember);
+  --accent-text: var(--c-ember-hi);
+  --on-accent: var(--c-void);
+  --shadow: var(--shadow-2);
+}
+
 /* Sections thematic baseline */
-section {
+section[data-theme] {
   position: relative;
   background-color: var(--bg);
   color: var(--text);

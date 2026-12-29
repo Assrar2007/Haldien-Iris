@@ -3,10 +3,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useSceneGate } from '@/hooks/useSceneGate';
 
-interface SensorDriverProps {
-  children: (phase: 'a' | 'b' | 'c', isExploded: boolean, scanProgress: number) => React.ReactNode;
-}
-
 export function SensorDriver({ children }: { children: (phase: 'a' | 'b' | 'c', isExploded: boolean, scanProgress: number) => React.ReactNode }) {
   const isGatePassed = useSceneGate();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -22,10 +18,12 @@ export function SensorDriver({ children }: { children: (phase: 'a' | 'b' | 'c', 
       return;
     }
 
-    let ctx: any;
+    let ctx: gsap.Context | undefined;
+    let cancelled = false;
 
-    import('gsap').then(({ default: gsap }) => {
-      import('gsap/ScrollTrigger').then(({ ScrollTrigger }) => {
+    Promise.all([import('gsap'), import('gsap/ScrollTrigger')])
+      .then(([{ default: gsap }, { ScrollTrigger }]) => {
+        if (cancelled) return;
         gsap.registerPlugin(ScrollTrigger);
 
         ctx = gsap.context(() => {
@@ -57,11 +55,14 @@ export function SensorDriver({ children }: { children: (phase: 'a' | 'b' | 'c', 
             },
           });
         }, rootRef);
+      })
+      .catch(() => {
+        /* GSAP unavailable: the section keeps its static layout. */
       });
-    });
 
     return () => {
-      if (ctx) ctx.revert();
+      cancelled = true;
+      ctx?.revert();
     };
   }, [isGatePassed]);
 

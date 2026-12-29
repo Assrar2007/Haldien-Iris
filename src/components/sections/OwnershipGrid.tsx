@@ -7,7 +7,7 @@ export function OwnershipGrid() {
   return (
     <section id="why-halden" data-theme="light">
       <div className="container">
-        <div style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 48px' }}>
+        <div data-reveal style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 48px' }}>
           <Eyebrow>{SECTION_COPY.ownership.eyebrow}</Eyebrow>
           <h2 style={{ fontSize: 'var(--fs-headline)', color: 'var(--text)' }}>
             {SECTION_COPY.ownership.title}
@@ -47,7 +47,7 @@ export function OwnershipGrid() {
                 style={{
                   fontFamily: 'var(--font-mono)',
                   fontSize: '0.6875rem',
-                  color: 'var(--c-ember-lo)',
+                  color: 'var(--accent-text)',
                   marginTop: '20px',
                   textTransform: 'uppercase',
                   letterSpacing: '0.04em',

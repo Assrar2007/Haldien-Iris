@@ -9,3 +9,10 @@ export const SITE_METADATA = {
   currency: 'INR',
   supportEmail: 'concept-support@halden-iris.internal',
 };
+
+/**
+ * Absolute origin used for canonical URLs, Open Graph and the sitemap.
+ * Overridable per deployment; the fallback matches scripts/sitemap defaults.
+ */
+export const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL || 'https://halden-iris.example';

@@ -8,28 +8,32 @@ import { Slider } from '@/components/ui/Slider';
 import { useProductState } from '@/providers/ProductStateProvider';
 import { CANONICAL_MODELS } from '@/content/models';
 
+/** Ambient backdrop per lighting stop, dimmest to brightest. */
+const STOP_BACKDROP = ['#101015', '#2E2D33', '#6A6870'];
+
 export function ViewfinderSection() {
   const { state } = useProductState();
   const currentModel = CANONICAL_MODELS[state.model];
-  const [sliderIndex, setSliderIndex] = useState(1); // 0 = studio, 1 = overcast, 2 = noon
+  const [sliderIndex, setSliderIndex] = useState(1);
 
-  const currentStop = VIEWFINDER_STOPS[sliderIndex] || VIEWFINDER_STOPS[1];
+  const safeIndex = Math.min(Math.max(sliderIndex, 0), VIEWFINDER_STOPS.length - 1);
+  const currentStop = VIEWFINDER_STOPS[safeIndex]!;
   const verdict = currentStop.verdicts[state.model];
 
   return (
     <section id="viewfinder" data-theme="dark-2">
       <div className="container">
-        <div style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 40px' }}>
+        <div data-reveal style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto var(--sp-7)' }}>
           <Eyebrow>{SECTION_COPY.viewfinder.eyebrow}</Eyebrow>
-          <h2 style={{ fontSize: 'var(--fs-headline)', marginBottom: '16px', color: 'var(--text)' }}>
+          <h2 style={{ fontSize: 'var(--fs-headline)', marginBottom: 'var(--sp-4)', color: 'var(--text)' }}>
             {SECTION_COPY.viewfinder.title}
           </h2>
-          <p style={{ fontSize: 'var(--fs-body-l)', color: 'var(--text-2)' }}>
-            Experience ambient illumination simulation across varying field lighting environments.
+          <p style={{ fontSize: 'var(--fs-body-l)', color: 'var(--text-2)', margin: '0 auto' }}>
+            Move through three field lighting conditions and see how each model&rsquo;s
+            viewfinder holds up.
           </p>
         </div>
 
-        {/* Viewfinder simulation viewport */}
         <div
           style={{
             maxWidth: '680px',
@@ -37,27 +41,25 @@ export function ViewfinderSection() {
             backgroundColor: 'var(--surface)',
             borderRadius: 'var(--r-lg)',
             border: '1px solid var(--line)',
-            padding: '36px',
+            padding: 'clamp(20px, 4vw, 36px)',
             boxShadow: 'var(--shadow)',
           }}
         >
-          {/* Simulated ambient EVF pane */}
           <div
             style={{
-              height: '240px',
+              aspectRatio: '16 / 9',
+              maxHeight: '260px',
               borderRadius: 'var(--r-sm)',
               position: 'relative',
               overflow: 'hidden',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              backgroundColor:
-                sliderIndex === 0 ? '#101015' : sliderIndex === 1 ? '#2E2D33' : '#6A6870',
-              transition: 'background-color var(--dur-fast)',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
+              backgroundColor: STOP_BACKDROP[safeIndex],
+              transition: 'background-color var(--dur-base) var(--ease-standard)',
+              border: '1px solid rgba(255, 255, 255, 0.12)',
             }}
           >
-            {/* Viewfinder metadata overlay */}
             <div
               style={{
                 position: 'absolute',
@@ -66,62 +68,97 @@ export function ViewfinderSection() {
                 right: '16px',
                 display: 'flex',
                 justifyContent: 'space-between',
+                gap: '12px',
                 fontFamily: 'var(--font-mono)',
                 fontSize: '0.6875rem',
-                color: '#F4F1EC',
-                textShadow: '0 1px 3px rgba(0,0,0,0.8)',
+                color: '#FFFFFF',
+                textShadow: '0 1px 3px rgba(0,0,0,0.9)',
               }}
             >
               <span>{currentModel.viewfinder}</span>
-              <span>PEAK: {currentModel.viewfinderNits} NITS <FootnoteRef id={9} /></span>
+              <span className="tabular-nums">
+                PEAK: {currentModel.viewfinderNits} NITS
+                <FootnoteRef id={9} />
+              </span>
             </div>
 
             <span
               style={{
                 fontFamily: 'var(--font-mono)',
-                fontSize: '1.125rem',
+                fontSize: 'clamp(0.9375rem, 2.6vw, 1.125rem)',
                 fontWeight: 600,
-                color: '#F4F1EC',
-                textShadow: '0 2px 6px rgba(0,0,0,0.8)',
+                color: '#FFFFFF',
+                textShadow: '0 2px 6px rgba(0,0,0,0.9)',
+                textAlign: 'center',
+                padding: '0 16px',
               }}
             >
               {currentStop.displayText}
             </span>
           </div>
 
-          {/* Interactive Light Slider */}
-          <div style={{ marginTop: '32px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-              <span style={{ fontSize: '0.8125rem', color: 'var(--text-2)' }}>Ambient Illumination</span>
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.8125rem', color: 'var(--c-ember-hi)', fontWeight: 600 }}>
-                {currentStop.displayText}
+          <div style={{ marginTop: 'var(--sp-6)' }}>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                gap: '12px',
+                marginBottom: 'var(--sp-2)',
+              }}
+            >
+              <span style={{ fontSize: '0.8125rem', color: 'var(--text-2)' }}>
+                Ambient illumination
+              </span>
+              <span
+                className="tabular-nums"
+                style={{
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '0.8125rem',
+                  color: 'var(--accent-text)',
+                  fontWeight: 600,
+                }}
+              >
+                {currentStop.lux.toLocaleString('en-IN')} lux
               </span>
             </div>
             <Slider
               min={0}
-              max={2}
+              max={VIEWFINDER_STOPS.length - 1}
               step={1}
-              value={sliderIndex}
+              value={safeIndex}
               onChange={setSliderIndex}
-              ariaLabel="Ambient lighting slider"
+              ariaLabel="Ambient lighting"
               ariaValueText={currentStop.displayText}
+              stops={VIEWFINDER_STOPS.map((s) => s.label)}
             />
           </div>
 
-          {/* Model Verdict Box */}
+          {/* Announced because the verdict changes without the focus moving */}
           <div
+            aria-live="polite"
             style={{
-              marginTop: '28px',
-              padding: '16px 20px',
+              marginTop: 'var(--sp-6)',
+              padding: 'var(--sp-4) var(--sp-5)',
               backgroundColor: 'var(--surface-2)',
               borderRadius: 'var(--r-sm)',
               border: '1px solid var(--line)',
+              borderLeft: '3px solid var(--c-ember)',
             }}
           >
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', color: 'var(--c-ember)', textTransform: 'uppercase', display: 'block', marginBottom: '4px' }}>
-              {currentModel.name} Verdict
+            <span
+              style={{
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.75rem',
+                color: 'var(--accent-text)',
+                textTransform: 'uppercase',
+                letterSpacing: '0.08em',
+                display: 'block',
+                marginBottom: '4px',
+              }}
+            >
+              {currentModel.name} · {currentStop.label}
             </span>
-            <p style={{ fontSize: '0.9375rem', color: 'var(--text)', fontWeight: 500 }}>
+            <p style={{ fontSize: '0.9375rem', color: 'var(--text)', fontWeight: 500, margin: 0 }}>
               {verdict}
             </p>
           </div>

@@ -7,6 +7,38 @@ interface AutofocusSceneProps {
   className?: string;
 }
 
+const BRACKET_SIZE = 18;
+const BRACKET_INSET = 24;
+
+const BRACKET_BASE: React.CSSProperties = {
+  position: 'absolute',
+  width: `${BRACKET_SIZE}px`,
+  height: `${BRACKET_SIZE}px`,
+  borderColor: 'rgba(255, 255, 255, 0.28)',
+  borderStyle: 'solid',
+  borderWidth: 0,
+  pointerEvents: 'none',
+};
+
+const CORNER_BRACKETS: Array<{ key: string; style: React.CSSProperties }> = [
+  {
+    key: 'tl',
+    style: { top: BRACKET_INSET, left: BRACKET_INSET, borderTopWidth: 1.5, borderLeftWidth: 1.5 },
+  },
+  {
+    key: 'tr',
+    style: { top: BRACKET_INSET, right: BRACKET_INSET, borderTopWidth: 1.5, borderRightWidth: 1.5 },
+  },
+  {
+    key: 'bl',
+    style: { bottom: BRACKET_INSET, left: BRACKET_INSET, borderBottomWidth: 1.5, borderLeftWidth: 1.5 },
+  },
+  {
+    key: 'br',
+    style: { bottom: BRACKET_INSET, right: BRACKET_INSET, borderBottomWidth: 1.5, borderRightWidth: 1.5 },
+  },
+];
+
 export function AutofocusScene({
   reticleX = 50,
   reticleY = 45,
@@ -28,6 +60,7 @@ export function AutofocusScene({
     >
       {/* Viewfinder crosshairs and composition guide marks */}
       <svg
+        aria-hidden="true"
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
         xmlns="http://www.w3.org/2000/svg"
       >
@@ -35,13 +68,18 @@ export function AutofocusScene({
         <line x1="66.6%" y1="0" x2="66.6%" y2="100%" stroke="rgba(255,255,255,0.06)" strokeWidth="1" strokeDasharray="4 4" />
         <line x1="0" y1="33.3%" x2="100%" y2="33.3%" stroke="rgba(255,255,255,0.06)" strokeWidth="1" strokeDasharray="4 4" />
         <line x1="0" y1="66.6%" x2="100%" y2="66.6%" stroke="rgba(255,255,255,0.06)" strokeWidth="1" strokeDasharray="4 4" />
-
-        {/* Framing corner brackets */}
-        <path d="M 24 40 L 24 24 L 40 24" stroke="rgba(255,255,255,0.2)" strokeWidth="1.5" fill="none" />
-        <path d="M calc(100% - 24px) 40 L calc(100% - 24px) 24 L calc(100% - 40px) 24" stroke="rgba(255,255,255,0.2)" strokeWidth="1.5" fill="none" />
-        <path d="M 24 calc(100% - 40px) L 24 calc(100% - 24px) L 40 calc(100% - 24px)" stroke="rgba(255,255,255,0.2)" strokeWidth="1.5" fill="none" />
-        <path d="M calc(100% - 24px) calc(100% - 40px) L calc(100% - 24px) calc(100% - 24px) L calc(100% - 40px) calc(100% - 24px)" stroke="rgba(255,255,255,0.2)" strokeWidth="1.5" fill="none" />
       </svg>
+
+      {/*
+        Framing corner brackets. These were SVG paths using `calc(100% - 24px)`
+        inside the `d` attribute, which is not valid path data — three of the
+        four corners silently failed to draw. Borders on positioned elements
+        give the same marks and actually scale with the frame.
+      */}
+      {CORNER_BRACKETS.map((corner) => (
+        <span key={corner.key} aria-hidden="true" style={{ ...BRACKET_BASE, ...corner.style }} />
+      ))}
+
 
       {/* Simulated subject silhouette */}
       <div
@@ -93,7 +131,7 @@ export function AutofocusScene({
             left: '0',
             fontFamily: 'var(--font-mono)',
             fontSize: '0.625rem',
-            color: 'var(--c-ember-hi)',
+            color: 'var(--accent-text)',
             letterSpacing: '0.06em',
             whiteSpace: 'nowrap',
           }}

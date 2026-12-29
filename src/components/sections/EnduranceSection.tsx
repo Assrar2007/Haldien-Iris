@@ -15,7 +15,7 @@ export function EnduranceSection() {
   return (
     <section id="endurance" data-theme="dark">
       <div className="container">
-        <div style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 48px' }}>
+        <div data-reveal style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 48px' }}>
           <Eyebrow>{SECTION_COPY.endurance.eyebrow}</Eyebrow>
           <h2 style={{ fontSize: 'var(--fs-headline)', marginBottom: '16px', color: 'var(--text)' }}>
             {SECTION_COPY.endurance.title}
@@ -49,7 +49,7 @@ export function EnduranceSection() {
                 fontSize: 'var(--fs-numeral)',
                 lineHeight: 1,
                 fontWeight: 700,
-                color: 'var(--c-ember)',
+                color: 'var(--accent-text)',
                 display: 'block',
                 marginBottom: '8px',
               }}
